@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RentPro KZ — Аренда инструментов и техники</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ======= TOAST ======= -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ======= HEADER ======= -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo" onclick="navigate('catalog')">
+        <span class="logo-icon">⚒</span>
+        <div>
+          <div class="logo-name">RentPro</div>
+          <div class="logo-sub">г. Петропавловск</div>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-page="catalog" onclick="navigate('catalog')">
+          <span class="nav-icon">🏪</span> Каталог
+        </button>
+        <button class="nav-btn" data-page="profile" onclick="navigate('profile')">
+          <span class="nav-icon">👤</span> Кабинет
+          <span class="badge-count" id="active-count" style="display:none"></span>
+        </button>
+        <button class="nav-btn" data-page="notifications" onclick="navigate('notifications')">
+          <span class="nav-icon">🔔</span>
+          <span class="badge-dot" id="notif-dot" style="display:none"></span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ======= PAGES ======= -->
+  <main class="main">
+
+    <!-- ── CATALOG ── -->
+    <div id="page-catalog" class="page active">
+
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-text">
+          <h1>Арендуй. <br><span class="accent">Работай.</span><br> Возвращай.</h1>
+          <p>Инструменты и техника в аренду посуточно. Залог, доставка, гарантия качества.</p>
+        </div>
+        <div class="hero-badge">
+          <div class="hero-stat">
+            <strong>8</strong>
+            <span>товаров</span>
+          </div>
+          <div class="hero-stat">
+            <strong>24/7</strong>
+            <span>поддержка</span>
+          </div>
+          <div class="hero-stat">
+            <strong>4.7★</strong>
+            <span>рейтинг</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filters -->
+      <section class="filters-section">
+        <div class="category-chips" id="cat-chips"></div>
+        <div class="filter-row">
+          <div class="filter-group">
+            <label>Макс. цена/день</label>
+            <select id="filter-price" onchange="applyFilters()">
+              <option value="99999">Любая цена</option>
+              <option value="1000">до 1 000 ₸</option>
+              <option value="2000">до 2 000 ₸</option>
+              <option value="3000">до 3 000 ₸</option>
+              <option value="5000">до 5 000 ₸</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Сортировка</label>
+            <select id="filter-sort" onchange="applyFilters()">
+              <option value="default">По умолчанию</option>
+              <option value="price_asc">Цена ↑</option>
+              <option value="price_desc">Цена ↓</option>
+              <option value="rating">Рейтинг</option>
+            </select>
+          </div>
+          <label class="toggle-label">
+            <input type="checkbox" id="filter-delivery" onchange="applyFilters()" />
+            <span class="toggle"></span>
+            Только с доставкой
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="filter-avail" onchange="applyFilters()" />
+            <span class="toggle"></span>
+            Только свободные
+          </label>
+        </div>
+        <div class="results-count" id="results-count"></div>
+      </section>
+
+      <!-- Catalog grid -->
+      <section class="catalog-grid" id="catalog-grid"></section>
+    </div>
+
+    <!-- ── ITEM DETAIL ── -->
+    <div id="page-item" class="page">
+      <div class="back-bar">
+        <button class="back-btn" onclick="navigate('catalog')">← Назад в каталог</button>
+      </div>
+      <div id="item-detail-content"></div>
+    </div>
+
+    <!-- ── PROFILE ── -->
+    <div id="page-profile" class="page">
+      <div class="profile-header">
+        <div class="avatar">МН</div>
+        <div class="profile-info">
+          <div class="profile-name">Макухин Никита</div>
+          <div class="profile-verified">✅ Верифицированный пользователь</div>
+          <div class="profile-stats" id="profile-stats"></div>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="active" onclick="switchTab('active')">Активные</button>
+        <button class="tab-btn" data-tab="history" onclick="switchTab('history')">История</button>
+        <button class="tab-btn" data-tab="favorites" onclick="switchTab('favorites')">Избранное</button>
+      </div>
+      <div id="tab-content"></div>
+    </div>
+
+    <!-- ── NOTIFICATIONS ── -->
+    <div id="page-notifications" class="page">
+      <div class="page-title-bar">
+        <h2>Уведомления</h2>
+        <button class="clear-btn" onclick="clearNotifications()">Очистить всё</button>
+      </div>
+      <div id="notif-list"></div>
+    </div>
+
+  </main>
+
+  <!-- ======= RENT MODAL ======= -->
+  <div id="rent-modal" class="modal-overlay hidden" onclick="closeModal(event)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Оформление аренды</h3>
+        <button class="modal-close" onclick="closeRentModal()">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ======= CALENDAR MODAL ======= -->
+  <div id="cal-modal" class="modal-overlay hidden" onclick="closeModal(event)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Календарь занятости</h3>
+        <button class="modal-close" onclick="closeCalModal()">✕</button>
+      </div>
+      <div id="cal-body"></div>
+    </div>
+  </div>
+
+  <!-- ======= BOTTOM NAV ======= -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-page="catalog" onclick="navigate('catalog')">
+      <span>🏪</span><small>Каталог</small>
+    </button>
+    <button class="bnav-btn" data-page="profile" onclick="navigate('profile')">
+      <span>👤</span><small>Кабинет</small>
+    </button>
+    <button class="bnav-btn" data-page="notifications" onclick="navigate('notifications')">
+      <span>🔔</span><small>Уведомления</small>
+    </button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
